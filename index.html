@@ -128,16 +128,28 @@
   .video-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   .video-btn.locked{opacity:.55;filter:grayscale(.6)}
   .video-btn.shake{animation:shake .4s}
-  #videoMsg{min-height:28px;margin-top:10px;color:var(--plum2);font-weight:600}
+  #videoMsg,#wishMsg{min-height:28px;margin-top:10px;color:var(--plum2);font-weight:600}
   .vcard{background:#12091a;border-radius:18px;max-width:560px;width:100%;overflow:hidden;text-align:center;padding-bottom:14px;animation:pop .35s ease-out}
   .vcard video{display:block;width:100%;max-height:72vh;background:#000}
+  .wish-btn{margin-top:14px}
+  .wcard{background:#fff;color:var(--ink);border-radius:22px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:22px 20px 18px;text-align:center;animation:pop .35s ease-out}
+  .w-heart{font-size:34px;line-height:1}
+  .w-from{font-family:'Aref Ruqaa','Cairo',serif;font-size:30px;color:var(--plum);line-height:1.5;margin-top:2px}
+  .w-rel{display:inline-block;margin:2px 0 12px;padding:2px 14px;border-radius:999px;background:var(--blush);color:var(--plum2);font-size:14px;font-weight:600}
+  .w-text{font-size:18px;line-height:2;color:var(--plum);white-space:pre-line;text-align:center;cursor:pointer;min-height:120px}
+  .w-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+  .w-nav button{font:inherit;font-weight:600;font-size:15px;padding:8px 16px;border:0;border-radius:10px;background:var(--plum);color:#fff;cursor:pointer}
+  .w-nav button[disabled]{opacity:.3;cursor:default}
+  .w-nav button:focus-visible,.w-close:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .w-count{font-size:14px;color:var(--plum2);font-weight:600}
+  .w-close{margin-top:12px;font:inherit;font-size:24px;line-height:1.2;padding:6px 30px;border:0;border-radius:10px;background:var(--gold);cursor:pointer}
   .vtabs{display:flex;gap:8px;justify-content:center;padding:12px 10px 10px}
   .vcard .vtabs button{margin-top:0;padding:6px 16px;font-size:14px;background:rgba(255,255,255,.15);color:#fff}
   .vcard .vtabs button.on{background:var(--gold);color:var(--ink)}
   #vErr{color:#ffd0d0;font-size:14px;padding:10px 14px 0}
   .vcard button{margin-top:12px;font:inherit;font-weight:600;padding:9px 28px;border:0;border-radius:10px;background:var(--gold);color:var(--ink);cursor:pointer}
   .vcard button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-  #modal,#vModal{position:fixed;inset:0;background:rgba(43,26,44,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  #modal,#vModal,#wModal{position:fixed;inset:0;background:rgba(43,26,44,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
   .card{background:#fff;border-radius:22px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:14px 14px 22px;text-align:center;animation:pop .35s ease-out}
   @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .card .photo{width:100%;aspect-ratio:4/5;border-radius:14px}
@@ -198,6 +210,8 @@
   <div class="video-wrap">
     <button type="button" class="video-btn" id="videoBtn"></button>
     <p id="videoMsg" role="status"></p>
+    <button type="button" class="video-btn wish-btn" id="wishBtn"></button>
+    <p id="wishMsg" role="status"></p>
   </div>
 </main>
 
@@ -215,6 +229,21 @@
     <video id="vid" controls playsinline preload="metadata"></video>
     <p id="vErr" class="hidden"></p>
     <button type="button" id="vClose">إغلاق</button>
+  </div>
+</div>
+
+<div id="wModal" class="hidden" role="dialog" aria-modal="true">
+  <div class="wcard">
+    <div class="w-heart">💌</div>
+    <div class="w-from" id="wFrom"></div>
+    <div class="w-rel" id="wRel"></div>
+    <div class="w-text" id="wText"></div>
+    <div class="w-nav">
+      <button type="button" id="wPrev">السابق →</button>
+      <span class="w-count" id="wCount"></span>
+      <button type="button" id="wNext">← التالي</button>
+    </div>
+    <button type="button" class="w-close" id="wClose" aria-label="إغلاق">🌹</button>
   </div>
 </div>
 
@@ -283,6 +312,19 @@ const CONFIG = {
   tensionSrc: IMG.tension,   // الصوت مدمج جوه الصفحة. عاوز موسيقى تانية؟ حط اسم ملف زي "tension.mp3" جنب الصفحة (طولها 13.5 ثانية والذروة عند الثانية 10)
   tensionVolume: 0.7,        // مستوى الصوت من 0 لـ 1 (على الأندرويد والكمبيوتر)
   tensionHitAt: 10,          // اللحظة (بالثواني) اللي الموسيقى بتوصل فيها لذروتها جوه الملف
+
+  // رسايل الأحبة (زرار تحت زرار الفيديو)
+  wishButton: "رسايل من الأحبة 💌",
+  wishLocked: true,                    // true = مقفول لحد 19/12 زي العلب
+  wishLockedMsg: "الرسايل هتتفتح يوم 19/12 💌",
+  wishes: [
+    { name: "اختك العزيزة (ام سليم)", rel: "توأمها", text: "كل سنة وانتى طيبه يروحي وباذن الله السنة دى تكون مليانه حاجات تفرحك والواد سليم اولهم🥰بمووووووت فيكي🫂❣️" },
+    { name: "توقعي", rel: "صحبتها", text: "كل سنه وانتي طيبه يقلبي ينعاد عليكي ب الف خير ❤️❤️والله بحبك جدا فتره دي بعدنا شويا بسبب شخص وقع دنيا في بعض بس بحبك وبثق فيكي جدا وسنه الجايا اشوفك احلي عروسه في دنيا بقاا وافرح بيكي ❤️🫂بحبك يا مريومتي" },
+    { name: "توتا🥰❣️", rel: "اختك الصغيرة😆", text: "بحبك اوي يا مريومة كل سنه وانتِ طيبه وبخير ياروحي و ان شاءالله تكون سنه حلوه عليكِ وتكوني مبسوطة وبحبك اوي وربنا يخليكِ ليا وتفضلي منوره حياتي كده اختي الكبيرة والله مش بنت خالي❤️🫂\nعقبال العريس ومليون سنة وانتِ متهنيه ومبسوطه ياقلبي يارب،بمووووت فيكِ❤️❤️❤️❤️❤️❤️❤️🫂" },
+    { name: "ندي عادل", rel: "قريبتها اي اختها هنهزر هنا ولا ايه", text: "مريوم روح قلبي اختي مش هقول الصغيره علشان مش بحس بينا فرق سن من علاقتنا سوا ماشاء الله ❣️\nالعلاقه اللى تاعبه ناس كتير اوي ربنا يديمها علينا نعمه وتفضلي جمبنا ونسند على بعض دايماً انا وانتي ومنونه\nربنا يسعدك يمريم واشوفك خريجه وعروسه زي القمر\nبحبك وبحب علاقتي بيكي الحمد لله انه هما ربونا على اننا اخوات مش قرايب لا\nبنوته عسوله جدعه جميله قد المسؤوليه شطوره ماشاء الله\nبحب حنيتك وكلامك معايا دايماً\nوبحب انك مش بتخبي عليا اي حاجه ❣️\nكل سنه وانتي معانا كلنا علشان كلنا بنحبك انتي ووجودك❣️" },
+    { name: "𝑬𝒎𝒂𝒏💗", rel: "صحبتها🐣", text: "كل سنه وانتي طيبه ياحب وعقبال مليون سنه يارب وانتي بخير ويبعد عنك اي شر ❤بحبك اوييي ويارب نفضل صحاب لاخر العمر ومحدش يفرق بينا ابدا\n𝒍𝒐𝒗𝒆 𝒚𝒐𝒖💗💗💗💗💗💗💗💗💗💗💗💗💗😘" },
+    { name: "إيمان عبدالرؤوف", rel: "مامتها", text: "كل عام وانتي بالف خير وصحه وسعاده وراحة بال ي حبيبة قلب ماما عام سعيد وعمر مديد ف طاعة الله ورسوله ربنا يبارك فيكي ويحفظك ومنحرمش منك أبدا ياااااااارب ويطمئن قلبي عليكي ويرزقك الطمأنينة والسكينة وراحة بال ي روحي ❤️❤️❤️❤️❤️❤️💋💋💋💋💋" }
+  ],
 
   // زرار الفيديو تحت العلب
   videos: [                              // الفيديوهات بالترتيب (كل واحد بيشتغل وبعده اللي بعده لوحده)
@@ -598,6 +640,8 @@ function tick(){
     $('cdTitle').classList.toggle('hidden', !$('cdTitle').textContent);
     $('videoBtn').classList.toggle('locked', CONFIG.videoLocked && !unlocked);
     if (unlocked) $('videoMsg').textContent = '';
+    $('wishBtn').classList.toggle('locked', CONFIG.wishLocked && !unlocked);
+    if (unlocked) $('wishMsg').textContent = '';
     if (unlocked) $('lockMsg').textContent = '';
   }
   if (unlocked){ $('finBox').classList.add('hidden'); return; }
@@ -745,6 +789,67 @@ function burstHearts(){
 function closeModal(){ clearTimeout(typeTimer); $('modal').classList.add('hidden'); }
 $('mClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+// رسايل الأحبة: كارت لكل واحد والكلام بيتكتب حرف حرف (دوسة على الكلام تظهره كله)
+$('wishBtn').textContent = CONFIG.wishButton;
+let wIndex = 0, wTimer = null;
+
+function typeInto(el, text, speed){
+  clearTimeout(wTimer);
+  el.textContent = '';
+  const done = document.createElement('span');
+  const rest = document.createElement('span');
+  rest.style.visibility = 'hidden';           // بيحجز مكان الكلام كله
+  el.append(done, rest);
+  let units;
+  try { units = Array.from(new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(text), x => x.segment); }
+  catch (e) { units = Array.from(text); }
+  let i = 0;
+  const showAll = () => { clearTimeout(wTimer); i = units.length; done.textContent = text; rest.textContent = ''; };
+  el._skip = showAll;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ showAll(); return; }
+  rest.textContent = text;
+  function step(){
+    i++;
+    done.textContent = units.slice(0, i).join('');
+    rest.textContent = units.slice(i).join('');
+    if (i >= units.length) return;
+    const ch = units[i - 1];
+    wTimer = setTimeout(step, ch === '\n' ? 200 : (emojiRe && emojiRe.test(ch) ? speed * 3 : speed));
+  }
+  wTimer = setTimeout(step, 500);
+}
+
+function showWish(i){
+  wIndex = i;
+  const w = CONFIG.wishes[i];
+  $('wFrom').textContent = w.name;
+  $('wRel').textContent = w.rel || '';
+  $('wRel').style.display = w.rel ? '' : 'none';
+  $('wCount').textContent = (i + 1) + ' / ' + CONFIG.wishes.length;
+  $('wPrev').disabled = i === 0;
+  $('wNext').disabled = i === CONFIG.wishes.length - 1;
+  typeInto($('wText'), w.text, 18);
+}
+
+$('wishBtn').addEventListener('click', () => {
+  if (CONFIG.wishLocked && !unlocked){
+    $('wishMsg').textContent = CONFIG.wishLockedMsg;
+    const b = $('wishBtn');
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    return;
+  }
+  $('wModal').classList.remove('hidden');
+  showWish(0);
+  burstHearts();
+  $('wClose').focus();
+});
+$('wPrev').addEventListener('click', () => { if (wIndex > 0) showWish(wIndex - 1); });
+$('wNext').addEventListener('click', () => { if (wIndex < CONFIG.wishes.length - 1) showWish(wIndex + 1); });
+$('wText').addEventListener('click', () => { if ($('wText')._skip) $('wText')._skip(); });
+function closeWish(){ clearTimeout(wTimer); $('wModal').classList.add('hidden'); }
+$('wClose').addEventListener('click', closeWish);
+$('wModal').addEventListener('click', e => { if (e.target === $('wModal')) closeWish(); });
+
 // الفيديو
 $('videoBtn').textContent = CONFIG.videoButton;
 let musicWasPlaying = false;
@@ -807,7 +912,7 @@ function closeVideo(){
 $('vClose').addEventListener('click', closeVideo);
 $('vModal').addEventListener('click', e => { if (e.target === $('vModal')) closeVideo(); });
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeModal(); closeVideo(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeModal(); closeVideo(); closeWish(); } });
 
 // الباسورد
 function tryEnter(){
